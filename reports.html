@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Monthly Sales Report – Chandra Mess{% endblock %}
+{% block body %}
+<header>
+  <div class="container">
+    <a href="{{ url_for('index') }}" class="logo-link"><img src="{{ url_for('static', filename='img/chandra-mess-logo.svg') }}" alt="Chandra Mess" class="header-logo"></a><span class="header-sub">Sales Report</span>
+    <nav>
+      <a href="{{ url_for('index') }}">Menu</a>
+      <a href="{{ url_for('reports') }}">Sales Report</a>
+      <a href="{{ url_for('admin_menu') }}">Admin</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  <h2>Monthly sales</h2>
+  <table class="reports-table">
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Total sales (₹)</th>
+        <th>Orders</th>
+      </tr>
+    </thead>
+    <tbody id="reports-tbody">
+      <tr><td colspan="3">Loading…</td></tr>
+    </tbody>
+  </table>
+  <p id="reports-empty" style="display: none;">No sales data yet.</p>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  fetch("/api/reports/monthly")
+    .then(function (r) { return r.json(); })
+    .then(function (rows) {
+      var tbody = document.getElementById("reports-tbody");
+      var empty = document.getElementById("reports-empty");
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      tbody.innerHTML = rows.map(function (r) {
+        return "<tr><td>" + r.month + "</td><td>" + Number(r.total_sales).toFixed(2) + "</td><td>" + r.order_count + "</td></tr>";
+      }).join("");
+    })
+    .catch(function () {
+      document.getElementById("reports-tbody").innerHTML = "<tr><td colspan='3'>Failed to load.</td></tr>";
+    });
+</script>
+{% endblock %}
